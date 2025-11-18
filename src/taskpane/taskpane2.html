@@ -1,0 +1,591 @@
+<!-- Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license. -->
+<!-- See LICENSE in the project root for license information -->
+<!doctype html>
+<html lang="en" data-framework="javascript">
+<head>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet">
+    <style>
+        #drop {
+            padding: 8% 5% !important;
+        }
+    </style>
+    <link rel="stylesheet" href="./taskpane.css">
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bullsheet</title>
+
+    <!-- Office JavaScript API -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.825.0.min.js"></script>
+
+    <!-- For more information on Office UI Fabric, visit https://developer.microsoft.com/fabric. -->
+    <link rel="stylesheet"
+          href="https://static2.sharepointonline.com/files/fabric/office-ui-fabric-core/9.6.1/css/fabric.min.css"/>
+
+    <!-- Template styles -->
+    <link href="taskpane.css" rel="stylesheet" type="text/css"/>
+
+</head>
+<body class="ms-font-m ms-Fabric">
+<div class="header">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+        <foreignObject x="0" y="0" width="100%" height="100%">
+            <body xmlns="http://www.w3.org/1999/xhtml">
+            <img class="logo" src="https://static.wixstatic.com/media/cba6d1_f9885eb856454c498e7e555ecc6b1ae7~mv2.png"
+                 alt="Sparksheet Inc">
+            <!-- <img src="./images/BS_LOGO-HIGHRES.png" alt="Sparksheet Inc" style="float:left;width:90px;height:90px;">-->
+            </body>
+        </foreignObject>
+    </svg>
+    <div class="toggle-switch">
+        <span>
+            <p>Light</p>
+        </span>
+        <label class="switch">
+            <input type="checkbox" class="input-check">
+            <span class="slider round"></span>
+        </label>
+        <span>
+            <p>Dark</p>
+        </span>
+    </div>
+</div>
+<div class="wrapper-container">
+    <div class="wrapper">
+        <div class="toast">
+            <div class="content">
+                <div class="icon">
+                    <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                                fill-rule="evenodd"
+                                clip-rule="evenodd"
+                                d="M1.33337 8.00001C1.33337 4.32001 4.31337 1.33334 7.99337 1.33334C11.68 1.33334 14.6667 4.32001 14.6667 8.00001C14.6667 11.68 11.68 14.6667 7.99337 14.6667C4.31337 14.6667 1.33337 11.68 1.33337 8.00001ZM8.66671 5.33334C8.66671 4.96668 8.36671 4.66668 8.00004 4.66668C7.63337 4.66668 7.33337 4.96668 7.33337 5.33334V8.00001C7.33337 8.36668 7.63337 8.66668 8.00004 8.66668C8.36671 8.66668 8.66671 8.36668 8.66671 8.00001V5.33334ZM8.00004 13.3333C5.05337 13.3333 2.66671 10.9467 2.66671 8.00001C2.66671 5.05334 5.05337 2.66668 8.00004 2.66668C10.9467 2.66668 13.3334 5.05334 13.3334 8.00001C13.3334 10.9467 10.9467 13.3333 8.00004 13.3333ZM7.33337 10V11.3333H8.66671V10H7.33337Z"
+                                fill="white"
+                        />
+                    </svg>
+                </div>
+                <div class="details">
+                    <span></span>
+                </div>
+            </div>
+            <div class="close-icon">
+                <svg width="15" height="15" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.67517 0.330869C7.56618 0.221638 7.41822 0.160252 7.26392 0.160252C7.10961 0.160252 6.96165 0.221638 6.85266 0.330869L4.00017 3.17753L1.14767 0.325035C1.03868 0.215805 0.890718 0.154419 0.736416 0.154419C0.582114 0.154419 0.434151 0.215805 0.325166 0.325035C0.097666 0.552535 0.097666 0.920035 0.325166 1.14754L3.17767 4.00003L0.325166 6.85253C0.097666 7.08003 0.097666 7.44753 0.325166 7.67503C0.552666 7.90253 0.920166 7.90253 1.14767 7.67503L4.00017 4.82253L6.85266 7.67503C7.08016 7.90253 7.44767 7.90253 7.67517 7.67503C7.90267 7.44753 7.90267 7.08003 7.67517 6.85253L4.82267 4.00003L7.67517 1.14754C7.89683 0.925869 7.89683 0.552535 7.67517 0.330869Z"
+                          fill="white"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="aligner">
+    <div>
+        <p class="lets-create-magic">Let's build your model</p>
+        <p class="lets-create-magic-description">Bullsheet is using your Excel spreadsheet to Generate an ML app</p>
+    </div>
+    <div id="list">
+        <div id="drop">
+            <p class="upload">Your Data has been uploaded</p>
+            <p class="upload-description">Resultset will be ready shortly</p>
+            <!--<div class="drag-container">-->
+        </div>
+    </div>
+</div>
+<div class="footer">
+    <div class="how-to-run-container">
+        <form action="#" class="form">
+            <div class="progressbar">
+                <div class="progress" id="progress"></div>
+                <div
+                        class="progress-step progress-step-active"
+                        data-title=""
+                ></div>
+                <div class="progress-step" data-title=""></div>
+                <div class="progress-step" data-title=""></div>
+                <div class="progress-step" data-title=""></div>
+                <div class="progress-step" data-title=""></div>
+            </div>
+            <div class="form-step">
+                <div class="btns-group">
+                    <!--   <a href="#" class="btn btn-prev">Previous</a>
+                       <a href="#" class="btn btn-next">Next</a>-->
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="text-container">
+        <p class="footer-text">
+            Bullsheet, 2021. All rights reserved.
+        </p>
+        <a href="https://www.bullsheet.ai">Bullsheet.ai</a>
+
+    </div>
+</div>
+<script async type="text/javascript">
+
+    const progress = document.getElementById("progress");
+    const formSteps = document.querySelectorAll(".form-step");
+    const progressSteps = document.querySelectorAll(".progress-step");
+
+    let formStepsNum = 3;
+    localStorage.setItem('step', formStepsNum);
+    updateProgressbar();
+
+    function updateProgressbar() {
+        progressSteps.forEach((progressStep, idx) => {
+            if (idx < formStepsNum + 1) {
+                progressStep.classList.add("progress-step-active");
+            } else {
+                progressStep.classList.remove("progress-step-active");
+            }
+        });
+        const progressActive = document.querySelectorAll(".progress-step-active");
+
+        progress.style.width =
+            ((progressActive.length - 1) / (progressSteps.length - 1)) * 100 + "%";
+    }
+
+    function darkModeHandler() {
+        let state = document.querySelector(".input-check");
+        let logo = document.querySelector('.logo');
+        if (window.localStorage.getItem("darkmode") === null) {
+            window.localStorage.setItem("darkmode", true);
+            logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+        } else {
+            if (window.localStorage.getItem("darkmode") === "true") {
+                let state = document.querySelector(".input-check");
+                state.checked = true;
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+                document.body.classList.add("dark-mode");
+            } else {
+                state.checked = false;
+                document.body.classList.remove("dark-mode");
+            }
+        }
+
+        document.querySelector(".input-check").addEventListener("click", () => {
+            let logo = document.querySelector('.logo');
+            if (window.localStorage.getItem("darkmode") === "true") {
+                window.localStorage.setItem("darkmode", "false");
+                document.body.classList.remove("dark-mode");
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/cba6d1_f9885eb856454c498e7e555ecc6b1ae7~mv2.png');
+                console.log('ENTRA');
+            } else {
+                window.localStorage.setItem("darkmode", "true");
+                document.body.classList.add("dark-mode");
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+            }
+        });
+    }
+
+    darkModeHandler();
+
+    // hoverHandler();
+
+    function hoverHandler() {
+        document.querySelector('.how-to-run-icon').addEventListener("mouseenter", () => {
+            document.querySelector(".popover-container").style = 'display: inline-block';
+        });
+
+        document.querySelector('.how-to-run-icon').addEventListener("mouseleave", () => {
+            document.querySelector('.popover-container').style = "display: none"
+        });
+
+        document.querySelector('.report-bug-star').addEventListener("mouseenter", () => {
+            document.querySelector(".report-popover-container").style = "display: inline-block !important"
+        });
+
+        document.querySelector('.report-bug-star').addEventListener("mouseleave", () => {
+            document.querySelector('.report-popover-container').style = "display: none !important"
+        });
+    }
+
+    /*
+    Office.onReady()
+        .then(function() {
+            if (!Office.context.requirements.isSetSupported('ExcelApi', '1.7')) {
+                console.log("Sorry, this add-in only works with newer versions of Excel.");
+            }
+        });
+    */
+    var urlParams = new URLSearchParams(window.location.search);
+    var current_time_stamp = urlParams.get('current_run_timestamp');
+    var uploadedFileLink = urlParams.get('uploaded_file_name');
+
+    wrapperFunction = () => {
+        var list = document.getElementById('list');
+        var uploadedFileNode = document.createElement('p');
+        uploadedFileNode.innerHTML = 'Prueba'//'Hello world' + uploadedFileLink;
+        list.appendChild(uploadedFileNode);
+
+        this.click(current_time_stamp);
+        this.polling(current_time_stamp);
+
+        console.log("Link = " + uploadedFileLink)
+
+    }
+
+    click = async (current_time_stamp) => {
+        try {
+            await Excel.run(async context => {
+
+                console.log("timestamp: " + current_time_stamp)
+                //Office.context.ui.displayDialogAsync('https://localhost:3000/src/taskpane/dragndrop1.html?current_run_timestamp=' + current_time_stamp, {height: 40, width: 40, displayInIframe: false});
+                //window.open('https://localhost:3000/src/taskpane/dragndrop1.html?current_run_timestamp=' + current_time_stamp);
+                //window.open("https://sciencesheet.auth.us-west-2.amazoncognito.com/login?client_id=10ooagb9jos6fidc3ggll67jrk&response_type=code&scope=openid&redirect_uri=https://localhost:3000/src/taskpane/dragndrop1.html?current_run_timestamp=" + current_time_stamp, "width=100, height=100");
+
+                var globalbucket = "sparksheet"
+                var spreadsheetid = "webapp"
+
+                const Bucket = globalbucket;
+                const credentialsCognito = new AWS.CognitoIdentityCredentials({IdentityPoolId: 'us-west-2:4a1972cb-1fbf-4fac-a59f-206281ef0055'})
+                const regionCognito = 'us-west-2';
+
+                AWS.config = new AWS.Config({region: regionCognito, credentials: credentialsCognito})
+
+                const s3 = new AWS.S3({
+                    apiVersion: '2006-03-01',
+                    params: globalbucket
+                });
+
+                var sheet = context.workbook.worksheets.getActiveWorksheet();
+                var range = sheet.getUsedRange(false);
+                range.load("values");
+                range.load("formulas");
+
+                return context.sync()
+                    .then(function () {
+
+                        var timestamp = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/current_run_timestamp.csv",
+                            Body: `"${JSON.stringify(current_time_stamp)}"`
+                        }
+                        s3.putObject(timestamp, function (err, data) {
+                            if (err) console.log("Upload current run timestamp FAILED!");
+                            else {
+                                console.log(data + "Upload current run timestamp SUCCESS");
+                            }
+                        });
+
+                        var paramsExcelRange = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/" + current_time_stamp + "/model/formulas.excel",
+                            Body: `"${JSON.stringify(range.formulas[1])}"`
+                        };
+                        s3.putObject(paramsExcelRange, function (err, data) {
+                            if (err) console.log("Upload current Excel Range FAILED!"); // an error occurred
+                            else {
+                                console.log(data + "Upload current Excel Range SUCCESS");
+                            }
+                        });
+                        console.log(`Formulas: "${JSON.stringify(range.formulas[0])}"`);
+
+                        var paramsExcelHeader = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/" + current_time_stamp + "/model/header",
+                            Body: `"${JSON.stringify(range.formulas[0])}"`
+                        };
+                        s3.putObject(paramsExcelHeader, function (err, data) {
+                            if (err) console.log("Upload current Excel Header FAILED!"); // an error occurred
+                            else {
+                                console.log(data + "Upload current Excel Header SUCCESS");
+                            }
+                        });
+                        console.log(`Formulas: "${JSON.stringify(range.formulas[1])}"`);
+
+                        var paramsStatus = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/" + current_time_stamp + "/output/status",
+                            Body: "Deploying Cluster"
+                        };
+                        s3.putObject(paramsStatus, function (err, data) {
+                            if (err) console.log("Upload current Status FAILED!"); // an error occurred
+                            else {
+                                console.log(data + "Upload current Status SUCCESS");
+                            }
+                        });
+                    });
+
+
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    polling = (current_time_stamp) => {
+
+        try {
+
+            var globalbucket = "sparksheet"
+            var spreadsheetid = "webapp"
+            const credentialsCognito = new AWS.CognitoIdentityCredentials({IdentityPoolId: 'us-west-2:4a1972cb-1fbf-4fac-a59f-206281ef0055'})
+            const regionCognito = 'us-west-2';
+
+            AWS.config = new AWS.Config({region: regionCognito, credentials: credentialsCognito})
+
+            const s3 = new AWS.S3({
+                apiVersion: '2006-03-01',
+                params: globalbucket
+            });
+
+            function sleep(time) {
+                return new Promise((resolve) => setTimeout(resolve, time));
+            }
+
+            var params = {
+                Bucket: "sparksheet",
+                Key: spreadsheetid + "/" + current_time_stamp + "/output/" + "output.csv"
+            };
+            var feedbacking = document.getElementById('feedbacking');
+            var feedbackingNode = document.createElement('p');
+            var progressing = document.getElementById('progressing');
+            var progressingNode = document.createElement('p');
+
+            var dropping = document.getElementById('drop');
+            var droppingNode = document.createElement('div');
+
+            //dropping.removeChild(droppingNode);
+            droppingNode.innerHTML = '<div> substitution! </div>';
+            dropping.appendChild(droppingNode);
+
+
+            progressingNode.innerHTML = '<div><p>  </p></div><div class="loader" id="test">Loading...</div>';
+            progressing.appendChild(progressingNode);
+            //progressing.removeChild(progressingNode);
+
+            // Greet the World every second
+
+            let i = 0;
+            let j = 0;
+
+
+            var poll = (promiseFn, time) => promiseFn().then(
+                sleep(10000).then(() => {
+                    poll(promiseFn, time)
+                }))
+
+            poll(() => new Promise(() => {
+
+                var downloading = document.getElementById('list');
+                var downloadingNode = document.createElement('p');
+
+                if (j == 0) {
+                    s3.getObject(params, function (err, data) {
+
+                        console.log("Attempting to download: " + globalbucket + "/" + spreadsheetid + "/" + "output.csv");
+                        i = i + 1;
+                        if (err) {
+
+                            console.log("Download current run timestamp FAILED!");
+                            console.log("File not ready: " + i);
+
+                            var paramsStatus = {
+                                Bucket: "sparksheet",
+                                Key: spreadsheetid + "/" + current_time_stamp + "/output/" + "status"
+                            };
+
+                            s3.getObject(paramsStatus, function (err, data) {
+
+                                if (err) {
+                                    console.log("Download current status FAILED!");
+                                } else {
+                                    console.log("Status = " + data.Body.toString('ascii'));
+                                    sleep(100).then(() => {
+                                        progressingNode.innerHTML = '<p style="color:white;">' + data.Body.toString('ascii');
+                                        +'</p>';
+
+                                    });
+                                }
+                            });
+
+                        } else {
+
+                            j = 1;
+                            console.log("SpreadsheetID: " + spreadsheetid);
+                            console.log("Metadata = " + data.ContentLength);
+                            console.log("Data = " + data.Body.toString('ascii'));
+                            console.log("File READY: " + i);
+
+
+                            var blob = new Blob([data.Body], {type: 'text/csv'});
+
+                            var url = s3.getSignedUrl('getObject', params);
+
+                            if (window.navigator.msSaveBlob) { // IE
+                                console.log("IE: ");
+                                window.navigator.msSaveOrOpenBlob(blob, fileName)
+                            } else { // Every other browser
+
+
+                                progressing.removeChild(progressingNode);
+                                var url = s3.getSignedUrl('getObject', params);
+                                console.log('The URL is', url);
+
+                                console.log("Inside sleep, timestamp: " + current_time_stamp);
+                                downloadingNode.innerHTML = '<a href=' + url + ' download="output.csv" target="_blank" title="run-" + current_time_stamp style="color:white">Download Resultset';
+                                downloading.appendChild(downloadingNode);
+                            }
+                        }
+                    });
+                } else {
+                    console.log("inside outer else");
+                    return
+                }
+            }), 10000)
+
+        } catch (error) {
+            console.error(error);
+            console.log("Skipped if-else")
+        }
+    }
+
+    /*********/
+
+    var list = document.getElementById('drop');
+    var uploadedFileNode = document.createElement('div');
+    uploadedFileNode.id = "upload-container";
+    uploadedFileNode.style = 'height: 35%; border: 2px dashed #97A6BA; display: flex; flex-direction: column; justify-content: center; text-align: center; border-radius: 8px; margin-top: 13%';
+    uploadedFileNode.innerHTML =
+        '                <p class="button-text" style="display: inline !important; width: auto; display: flex; align-items: center">' +
+        '                <img src = "https://static.wixstatic.com/media/8caea9_deb4de3d40b4485f8647f36511dfe6ec~mv2.png"\n' +
+        '                     alt = "File download"\n' +
+        '                     style="width: 10%"/>\n' +
+        uploadedFileLink + ' </p>'
+
+    list.appendChild(uploadedFileNode);
+
+    var globalbucket = "sparksheet"
+    var spreadsheetid = "webapp"
+
+
+    console.log("Current run = " + current_time_stamp);
+    console.log("Uploaded file name = " + uploadedFileLink);
+
+
+    const Bucket = globalbucket;
+    const credentialsCognito = new AWS.CognitoIdentityCredentials({IdentityPoolId: 'us-west-2:4a1972cb-1fbf-4fac-a59f-206281ef0055'})
+    const regionCognito = 'us-west-2';
+
+    AWS.config = new AWS.Config({region: regionCognito, credentials: credentialsCognito})
+
+    const s3 = new AWS.S3({
+        apiVersion: '2006-03-01',
+        params: globalbucket
+    });
+
+    var paramsSpreadsheetID = {
+        Bucket: "sparksheet",
+        Key: spreadsheetid + "." + "id"
+    };
+
+
+    var paramsTimestamp = {
+        Bucket: "sparksheet",
+        Key: spreadsheetid + "/current_run_timestamp.csv",
+    };
+
+    /*
+    s3.putObject(paramsSpreadsheetID, function (err, data) {
+    if (err) console.log("Failed uploading spreadsheetid.train"); // an error occurred
+    else {
+        console.log("Uploading spreadsheetid.train");
+    }
+    });
+     */
+
+
+    var drop = document.getElementById('drop');
+    var list = document.getElementById('list');
+
+    function cancel(e) {
+        e.preventDefault();
+        return false;
+    }
+
+    function handleDrop(e) {
+
+        e.preventDefault();
+        var dt = e.dataTransfer;
+        var files = dt.files;
+        for (var i = 0; i < files.length; i++) {
+            var file = files[i];
+            var reader = new FileReader();
+            reader.addEventListener('loadend', function (e) {
+
+
+                var progressNode = document.createElement('p')
+
+                progressNode.innerHTML = '<p class="loader" id="test">Loading...</p>';
+
+                list.appendChild(progressNode);
+
+                s3.putObject({
+                    Bucket: globalbucket,
+                    Key: spreadsheetid + "/" + current_time_stamp + "/data/" + file.name + ".data",
+                    //ACL: 'public-read',
+                    Body: new Blob([reader.result], {type: file.type})
+                }, function (err) {
+                    if (err) {
+                        console.log("This Error: " + err);
+                    } else {
+                        console.log("File lines: " + file.size)
+                        var uploadedFileNode = document.createElement('p');
+                        console.log("//s3.amazonaws.com/sparksheet/" + spreadsheetid + "/" + current_time_stamp + "/" + file.name);
+                        uploadedFileNode.innerHTML = uploadedFileLink;
+                        list.appendChild(uploadedFileNode);
+                        var element = document.getElementById('test');
+                        element.parentNode.removeChild(element);
+
+                        // sleep time expects milliseconds
+                        function sleep(time) {
+                            return new Promise((resolve) => setTimeout(resolve, time));
+                        }
+
+                        // Usage!
+                        sleep(2000).then(() => {
+                            window.close();
+                        });
+                    }
+                })
+                    .then(function () {
+                        var uploadedFileNode = document.createElement('p');
+                        uploadedFileNode.innerHTML = '<p></p><a href=a href="//s3.amazonaws.com/sparksheet/' + current_time_stamp + "/data/" + file.name + '">' + file.name + ".data" + '</a>';
+                        list.appendChild(uploadedFileNode);
+
+                        // sleep time expects milliseconds
+                        function sleep(time) {
+                            return new Promise((resolve) => setTimeout(resolve, time));
+                        }
+
+                        // Usage!
+                        sleep(2000).then(() => {
+                            window.close();
+                        });
+
+                    });
+            });
+            reader.readAsArrayBuffer(file);
+        }
+        return false;
+    }
+
+    setTimeout(() => {
+        window.location.href = './taskpane3.html?current_run_timestamp=' + current_time_stamp;
+    }, 2000)
+    // Tells the browser that we *can* drop on this target
+    drop.addEventListener('dragenter', cancel);
+    drop.addEventListener('dragover', cancel);
+    drop.addEventListener('drop', handleDrop);
+</script>
+</body>
+</html>

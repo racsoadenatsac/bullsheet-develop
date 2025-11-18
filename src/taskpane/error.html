@@ -1,0 +1,346 @@
+<!-- Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license. -->
+<!-- See LICENSE in the project root for license information -->
+
+<!doctype html>
+<html lang="en" data-framework="javascript">
+
+
+<head>
+    <link rel="stylesheet" href="./taskpane.css">
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bullsheet</title>
+
+    <!-- Office JavaScript API -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.825.0.min.js"></script>
+
+    <!-- For more information on Office UI Fabric, visit https://developer.microsoft.com/fabric. -->
+    <link rel="stylesheet"
+          href="https://static2.sharepointonline.com/files/fabric/office-ui-fabric-core/9.6.1/css/fabric.min.css"/>
+
+    <!-- Template styles -->
+    <link href="taskpane.css" rel="stylesheet" type="text/css"/>
+    <style>
+        #drop img {
+            margin-left: 12%;
+            margin-top: -6%;
+        }
+
+        #drop h2 {
+            font: normal 700 1rem/22px Inter;
+            color: #C81E1E;
+            margin-top: 11%;
+        }
+
+        #drop p {
+            font: normal 500 0.75rem/18px Inter;
+            color: #C81E1E;
+            margin: 0;
+            margin-top: 5%;
+        }
+
+        #drop #buttons-container {
+            display: flex;
+            padding: 0;
+            height: 9%;
+            margin-top: 11%;
+        }
+
+        #drop #buttons-container .button2 {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0273ba;
+            color: #fff;
+            font: normal 500 0.625rem/16px Inter;
+            outline: 0;
+            border: none;
+            padding: 3%;
+            width: 31%;
+            border-radius: 5px;
+            margin: 0 auto;
+            float: right;
+        }
+
+        .wrapper .toast {
+            background-color: #F05252 !important;
+            font: normal 500 0.75rem/16px Inter;
+        }
+
+    </style>
+</head>
+
+<body class="ms-font-m ms-Fabric">
+<div class="header">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+        <foreignObject x="0" y="0" width="100%" height="100%">
+            <body xmlns="http://www.w3.org/1999/xhtml">
+            <img class="logo" src="https://static.wixstatic.com/media/cba6d1_f9885eb856454c498e7e555ecc6b1ae7~mv2.png"
+                 alt="Sparksheet Inc">
+            </body>
+        </foreignObject>
+    </svg>
+    <div class="toggle-switch">
+        <span>
+            <p>Light</p>
+        </span>
+        <label class="switch">
+            <input type="checkbox" class="input-check">
+            <span class="slider round"></span>
+        </label>
+        <span>
+            <p>Dark</p>
+        </span>
+    </div>
+</div>
+<div class="wrapper-container">
+    <div class="wrapper">
+        <div class="toast">
+            <div class="content">
+                <div class="icon">
+                    <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                                fill-rule="evenodd"
+                                clip-rule="evenodd"
+                                d="M1.33337 8.00001C1.33337 4.32001 4.31337 1.33334 7.99337 1.33334C11.68 1.33334 14.6667 4.32001 14.6667 8.00001C14.6667 11.68 11.68 14.6667 7.99337 14.6667C4.31337 14.6667 1.33337 11.68 1.33337 8.00001ZM8.66671 5.33334C8.66671 4.96668 8.36671 4.66668 8.00004 4.66668C7.63337 4.66668 7.33337 4.96668 7.33337 5.33334V8.00001C7.33337 8.36668 7.63337 8.66668 8.00004 8.66668C8.36671 8.66668 8.66671 8.36668 8.66671 8.00001V5.33334ZM8.00004 13.3333C5.05337 13.3333 2.66671 10.9467 2.66671 8.00001C2.66671 5.05334 5.05337 2.66668 8.00004 2.66668C10.9467 2.66668 13.3334 5.05334 13.3334 8.00001C13.3334 10.9467 10.9467 13.3333 8.00004 13.3333ZM7.33337 10V11.3333H8.66671V10H7.33337Z"
+                                fill="white"
+                        />
+                    </svg>
+                </div>
+                <div class="details">
+                    <span></span>
+                </div>
+            </div>
+            <div class="close-icon">
+                <svg width="15" height="15" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.67517 0.330869C7.56618 0.221638 7.41822 0.160252 7.26392 0.160252C7.10961 0.160252 6.96165 0.221638 6.85266 0.330869L4.00017 3.17753L1.14767 0.325035C1.03868 0.215805 0.890718 0.154419 0.736416 0.154419C0.582114 0.154419 0.434151 0.215805 0.325166 0.325035C0.097666 0.552535 0.097666 0.920035 0.325166 1.14754L3.17767 4.00003L0.325166 6.85253C0.097666 7.08003 0.097666 7.44753 0.325166 7.67503C0.552666 7.90253 0.920166 7.90253 1.14767 7.67503L4.00017 4.82253L6.85266 7.67503C7.08016 7.90253 7.44767 7.90253 7.67517 7.67503C7.90267 7.44753 7.90267 7.08003 7.67517 6.85253L4.82267 4.00003L7.67517 1.14754C7.89683 0.925869 7.89683 0.552535 7.67517 0.330869Z"
+                          fill="white"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="aligner">
+    <div>
+        <p class="lets-create-magic">Let's create magic</p>
+        <p class="lets-create-magic-description">Generate ML apps from spreadsheet models, in one click!</p>
+    </div>
+    <div id="list">
+        <div id="drop">
+            <img src="https://static.wixstatic.com/media/8caea9_f513af1e325f41ad8ae42ee6319581f2~mv2.png" alt="">
+            <h2>Results</h2>
+            <p>Oops! Something went wrong</p>
+            <div id="buttons-container">
+                <button type="run" onclick="restartRedirect()" class="button2"
+                        onclick="this.disabled = true;wrapperFunction();">
+                    <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6.82098 1.17597C6.00598 0.360973 4.85098 -0.109027 3.58098 0.0209727C1.74598 0.205973 0.235982 1.69597 0.0309823 3.53097C-0.244018 5.95597 1.63098 8.00097 3.99598 8.00097C5.59098 8.00097 6.96098 7.06597 7.60098 5.72097C7.76098 5.38597 7.52098 5.00097 7.15098 5.00097C6.96598 5.00097 6.79098 5.10097 6.71098 5.26597C6.14598 6.48097 4.79098 7.25097 3.31098 6.92097C2.20098 6.67597 1.30598 5.77097 1.07098 4.66097C0.650982 2.72097 2.12598 1.00097 3.99598 1.00097C4.82598 1.00097 5.56598 1.34597 6.10598 1.89097L5.35098 2.64597C5.03598 2.96097 5.25598 3.50097 5.70098 3.50097H7.49598C7.77098 3.50097 7.99598 3.27597 7.99598 3.00097V1.20597C7.99598 0.760973 7.45598 0.535973 7.14098 0.850973L6.82098 1.17597Z"
+                              fill="white"/>
+                    </svg>
+                    Try again
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="footer">
+    <div class="popover-container">
+        <div class="arrow">
+            <p>Upload a CSV file.</p>
+            <p>Click on Run results.</p>
+            <p>Hold on a few secs.</p>
+            <p>Enjoy!</p>
+        </div>
+    </div>
+    <div class="how-to-run-container">
+        <div>
+            <a href="https://Bullsheet.ai/HT" target="_blank">
+                <svg class="how-to-run-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                          d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM11 7V9H13V7H11ZM13 16C13 16.55 12.55 17 12 17C11.45 17 11 16.55 11 16V12C11 11.45 11.45 11 12 11C12.55 11 13 11.45 13 12V16ZM4 12C4 16.41 7.59 20 12 20C16.41 20 20 16.41 20 12C20 7.59 16.41 4 12 4C7.59 4 4 7.59 4 12Z"
+                          fill="#64748B"/>
+                </svg>
+            </a>
+        </div>
+        <div class="report-bug-container">
+            <div class="report-popover-container">
+                <div class="arrow">
+                    <p>Report a bug</p>
+                </div>
+            </div>
+            <svg class="report-bug-star" width="15" height="15" viewBox="0 0 15 15" fill="none"
+                 xmlns="http://www.w3.org/2000/svg"
+                 onclick="window.location.href = 'mailto:support@bullsheet.ai'">
+                <path fill-rule="evenodd" clip-rule="evenodd"
+                      d="M9.95744 4.76528L14.1924 5.13278C14.9624 5.19403 15.2687 6.15653 14.6824 6.66403L11.4712 9.44653L12.4337 13.5853C12.6087 14.3378 11.7949 14.9328 11.1299 14.5303L7.49869 12.334L3.86744 14.5215C3.20244 14.924 2.38869 14.329 2.56369 13.5765L3.52619 9.44653L0.31494 6.66403C-0.27131 6.15653 0.0436903 5.19403 0.81369 5.13278L5.03994 4.77403L6.69369 0.871528C6.99119 0.162778 8.00619 0.162778 8.30369 0.871528L9.95744 4.76528ZM4.20874 12.684L7.49874 10.6978L10.7975 12.6928L9.92249 8.94777L12.8275 6.42777L8.99499 6.09527L7.49874 2.56027L6.01124 6.08652L2.17874 6.41902L5.08374 8.93902L4.20874 12.684Z"
+                      fill="#64748B"/>
+            </svg>
+        </div>
+    </div>
+    <div class="text-container">
+        <p class="footer-text">
+            Bullsheet, 2021. All rights reserved.
+        </p>
+        <a href="https://www.bullsheet.ai">Bullsheet.ai</a>
+
+    </div>
+</div>
+<script async type="text/javascript">
+    function indexRedirect() {
+        window.location.href = "index.html"
+    }
+
+    function restartRedirect() {
+        window.location.href = "taskpane.html"
+    }
+
+    const wrapper = document.querySelector(".wrapper"),
+        toast = wrapper.querySelector(".toast"),
+        title = toast.querySelector("span"),
+        subTitle = toast.querySelector("p"),
+        wifiIcon = toast.querySelector(".icon"),
+        closeIcon = toast.querySelector(".close-icon");
+
+
+    title.innerText = "There was an error with your file.";
+    wifiIcon.innerHTML = '<i class="uil uil-wifi"></i>';
+
+    function darkModeHandler() {
+        let state = document.querySelector(".input-check");
+        let logo = document.querySelector('.logo');
+        if (window.localStorage.getItem("darkmode") === null) {
+            window.localStorage.setItem("darkmode", true);
+            logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+        } else {
+            if (window.localStorage.getItem("darkmode") === "true") {
+                let state = document.querySelector(".input-check");
+                state.checked = true;
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+                document.body.classList.add("dark-mode");
+            } else {
+                state.checked = false;
+                document.body.classList.remove("dark-mode");
+            }
+        }
+
+        document.querySelector(".input-check").addEventListener("click", () => {
+            let logo = document.querySelector('.logo');
+            if (window.localStorage.getItem("darkmode") === "true") {
+                window.localStorage.setItem("darkmode", "false");
+                document.body.classList.remove("dark-mode");
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/cba6d1_f9885eb856454c498e7e555ecc6b1ae7~mv2.png');
+                console.log('ENTRA');
+            } else {
+                window.localStorage.setItem("darkmode", "true");
+                document.body.classList.add("dark-mode");
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+            }
+        });
+    }
+
+    darkModeHandler();
+
+    hoverHandler();
+
+    function hoverHandler() {
+        document.querySelector('.how-to-run-icon').addEventListener("mouseenter", () => {
+            document.querySelector(".popover-container").style = 'display: inline-block';
+        });
+
+        document.querySelector('.how-to-run-icon').addEventListener("mouseleave", () => {
+            document.querySelector('.popover-container').style = "display: none"
+        });
+
+        document.querySelector('.report-bug-star').addEventListener("mouseenter", () => {
+            document.querySelector(".report-popover-container").style = "display: inline-block !important"
+        });
+
+        document.querySelector('.report-bug-star').addEventListener("mouseleave", () => {
+            document.querySelector('.report-popover-container').style = "display: none !important"
+        });
+    }
+
+    closeIcon.onclick = () => {
+        //hide toast notification on close icon click
+        wrapper.classList.add("hide");
+    };
+
+    function showToast(text) {
+        title.innerText = text;
+        wrapper.classList.add("show");
+    }
+
+    showToast("There was an error with your file.");
+    setTimeout(() => {
+        wrapper.classList.add("hide")
+    }, 3000)
+
+    Office.onReady()
+        .then(function () {
+            if (!Office.context.requirements.isSetSupported('ExcelApi', '1.7')) {
+                console.log("Sorry, this add-in only works with newer versions of Excel.");
+            }
+        });
+
+    var urlParams = new URLSearchParams(window.location.search);
+    var current_time_stamp = urlParams.get('current_run_timestamp');
+
+
+    wrapperFunction = () => {
+
+        var emailAddress = document.getElementById("fname").value;
+        console.log("fname = " + emailAddress);
+        this.click(current_time_stamp);
+    }
+
+    click = async (current_time_stamp) => {
+        try {
+            console.log("timestamp: " + current_time_stamp)
+
+            var globalbucket = "bullsheet"
+            var spreadsheetid = "webapp"
+
+            const Bucket = globalbucket;
+            const credentialsCognito = new AWS.CognitoIdentityCredentials({IdentityPoolId: 'us-west-2:4a1972cb-1fbf-4fac-a59f-206281ef0055'})
+            const regionCognito = 'us-west-2';
+
+            AWS.config = new AWS.Config({region: regionCognito, credentials: credentialsCognito})
+
+            const s3 = new AWS.S3({
+                apiVersion: '2006-03-01',
+                params: globalbucket
+            });
+            var emailAddress = document.getElementById("fname").value;
+
+            var timestamp = {
+                Bucket: "sparksheet",
+                Key: spreadsheetid + "/" + current_time_stamp + "/sendresults.email",
+                Body: emailAddress
+            }
+            s3.putObject(timestamp, function (err, data) {
+                if (err) console.log("Upload email address FAILED!");
+                else {
+                    console.log(data + "Upload email address SUCCESS");
+                    console.log("Email = " + emailAddress);
+                }
+            });
+            console.log('llega a clickear')
+            //window.localStorage.setItem('fileState', 'starting')
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+</script>
+</body>
+</html>

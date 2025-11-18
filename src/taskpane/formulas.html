@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<script src="https://sdk.amazonaws.com/js/aws-sdk-2.1.33.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.7.8/angular.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.1/xlsx.full.min.js"></script>
+
+<html lang="en">
+<head>
+    <title>A File Upload Demo</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        .aligner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #drop {
+            height: 200px;
+            width: 200px;
+            border-radius: 100px;
+            color: #fff;
+            background-color: #0f9d58;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        #container {
+            position: relative;
+        }
+
+        #copyright {
+            position: absolute;
+            bottom: 0;
+        }
+
+        div {
+            animation-iteration-count: 1;
+        }
+
+
+        @keyframes mymove {
+            from {
+                left: 0px;
+            }
+            to {
+                left: 0px;
+            }
+        }
+
+        @keyframes myNEWmove {
+            from {
+                width: 0px;
+                height: 0px
+            }
+            to {
+                width: 50px;
+                height: 50px;
+                margin: 1px;
+                background: green;
+            }
+        }
+
+        .footer {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .sub_div {
+            position: absolute;
+            bottom: 20px;
+            right: 10px;
+
+        }
+
+        .loader,
+        .loader:before,
+        .loader:after {
+            border-radius: 50%;
+            width: 2.5em;
+            height: 2.5em;
+            -webkit-animation-fill-mode: both;
+            animation-fill-mode: both;
+            -webkit-animation: load7 1.8s infinite ease-in-out;
+            animation: load7 1.8s infinite ease-in-out;
+        }
+
+        .loader {
+            color: green;
+            font-size: 5px;
+            margin: 20px auto;
+            position: relative;
+            text-indent: -9999em;
+            -webkit-transform: translateZ(0);
+            -ms-transform: translateZ(0);
+            transform: translateZ(0);
+            -webkit-animation-delay: -0.16s;
+            animation-delay: -0.16s;
+        }
+
+        .loader:before,
+        .loader:after {
+            content: '';
+            position: absolute;
+            top: 0;
+        }
+
+        .loader:before {
+            left: -3.5em;
+            -webkit-animation-delay: -0.32s;
+            animation-delay: -0.32s;
+        }
+
+        .loader:after {
+            left: 3.5em;
+        }
+
+        @-webkit-keyframes load7 {
+            0%,
+            80%,
+            100% {
+                box-shadow: 0 2.5em 0 -1.3em;
+            }
+            40% {
+                box-shadow: 0 2.5em 0 0;
+            }
+        }
+
+        @keyframes load7 {
+            0%,
+            80%,
+            100% {
+                box-shadow: 0 2.5em 0 -1.3em;
+            }
+            40% {
+                box-shadow: 0 2.5em 0 0;
+            }
+        }
+
+
+    </style>
+
+
+    </head>
+
+<body>
+<div class="aligner">
+    <div id="drop">&nbsp; Drop Excel Model &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Here.</div>
+    <div id="list">
+        <p>Wait for your upload to be shown on the list below: </p>
+
+    </div>
+</div>
+
+<script async type="text/javascript">
+
+    function someFuncExample() {
+        document.getElementById('myDIVexample').style.animationName = "myNEWmove";
+        document.getElementById("myDIVexample").style.animationDuration = "10s";
+    }
+
+    //var globalbucket = "bullsheet"
+    var globalbucket = <?= globalbucket ?>
+    var spreadsheetid =
+    <?= spreadsheetid ?>
+
+
+    const Bucket = globalbucket;
+    const credentialsCognito = new AWS.CognitoIdentityCredentials({ IdentityPoolId: 'us-west-2:4a1972cb-1fbf-4fac-a59f-206281ef0055' })
+    const regionCognito = 'us-west-2';
+
+    AWS.config = new AWS.Config({ region: regionCognito, credentials: credentialsCognito })
+
+    const s3 = new AWS.S3({
+    apiVersion: '2006-03-01',
+    params: globalbucket
+    });
+
+
+
+
+    var drop = document.getElementById('drop');
+    var list = document.getElementById('list');
+
+    function cancel(e) {
+      e.preventDefault();
+      return false;
+    }
+
+    function handleDrop(e){
+      e.preventDefault();
+      var dt    = e.dataTransfer;
+      var files = dt.files;
+      for (var i=0; i<files.length; i++) {
+        var file = files[i];
+        var reader = new FileReader();
+        reader.addEventListener('loadend', function(e){
+
+
+        var progressNode = document.createElement('div')
+
+        progressNode.innerHTML = '
+    <div class="loader">Loading...</div>
+    ';
+
+    list.appendChild(progressNode);
+
+
+    var data = new Uint8Array(e.target.result);
+    var header = XLSX.read(data, {type: 'array', sheetRows: 1});
+    var workbook = XLSX.read(data, {type: 'array', sheetRows: 1000});
+    var prototype = XLSX.read(data, {type: 'array', sheetRows: 100, cellFormula: true});
+
+    var first_header_sheet_name = header.SheetNames[0];
+    var first_sheet_name = workbook.SheetNames[0];
+    var first_prototype_sheet_name = prototype.SheetNames[0];
+
+    //var address_of_cell = 'A2';
+
+    /* Get worksheet */
+    var headersheet = header.Sheets[first_header_sheet_name];
+    var worksheet = workbook.Sheets[first_sheet_name];
+    var prototypesheet = prototype.Sheets[first_prototype_sheet_name];
+
+    var o2 = XLSX.utils.sheet_to_csv(headersheet, {FS: "|", RS: "\r\n"});
+    var o = XLSX.utils.sheet_to_csv(worksheet, {FS: "|", RS: "\r\n"});
+    var o3 = XLSX.utils.sheet_to_formulae(prototypesheet);
+
+    //o2 = o2.replace("/\=/g","|");
+
+    var myStr = o2.split("|");
+    var myStrO = o.split("|");
+    var myStrLen = myStr.length;
+    var newStr = o3;//.toString()
+    var o2Str = [];
+    var o3Str = [];
+
+    console.log("FORMULAE: " + newStr.toString().split("|"));
+
+
+    console.log("\nLENGTH IS: " + myStrLen);
+
+    newStr.forEach(myFunction);
+
+    function myFunction(value, index, array) {
+        if (index >= 145 && index <= 289) {
+            o2Str.push(value.replace(/^\w+\d+='.*/g, "").replace(/^\w+\d+=/g, "=").replace(/=\d+\.?\d*/g, ""));
+        }
+    }
+
+    newStr.forEach(myFunction2);
+
+    function myFunction2(value, index, array) {
+        if (index >= 290 && index <= 434) {
+            o3Str.push(value.replace(/^\w+\d+='/g, "").replace(/^\w+\d+=/g, "="));
+        }
+    }
+
+    google.script.run.displayGoogleSheet(o);
+
+
+    var paramsSpreadsheetFormulas = {
+        Bucket: "sparksheet",
+        Key: spreadsheetid + "/model/formulas.csv",
+        Body: new Blob([o2Str.join("|")], {type: "text/csv"})
+    };
+
+    s3.putObject(paramsSpreadsheetFormulas, function (err, data) {
+        if (err) console.log("Hello world failed!"); // an error occurred
+        else {
+            console.log("Hello world!");
+        }
+    });
+
+    var paramsSpreadsheetHeader = {
+        Bucket: "sparksheet",
+        Key: spreadsheetid + "/model/header.csv",
+        Body: new Blob([myStr.join(",")], {type: "text/csv"})
+    };
+
+    s3.putObject(paramsSpreadsheetHeader, function (err, data) {
+        if (err) console.log("Hello world failed!"); // an error occurred
+        else {
+            console.log("Hello world!");
+        }
+    });
+
+    var paramsSpreadsheetCSV = {
+        Bucket: "sparksheet",
+        Key: spreadsheetid + "/model/spreadsheet.csv",
+        Body: new Blob([myStrO.join(",")], {type: "text/csv"})
+    };
+
+    s3.putObject(paramsSpreadsheetCSV, function (err, data) {
+        if (err) console.log("Hello world failed!"); // an error occurred
+        else {
+            console.log("Hello world!");
+        }
+    });
+
+    s3.putObject({
+        Bucket: globalbucket,
+        Key: spreadsheetid + <?= directory ?> + file.name,
+    //ACL: 'public-read',
+    Body: new Blob([reader.result], {type: file.type})
+    }, function (err) {
+    if (err) { console.log("This Error: " + err); }
+              else {
+
+              var uploadedFileNode = document.createElement('div');
+
+              uploadedFileNode.innerHTML = '<a href="//s3.amazonaws.com/sparksheet/'+ spreadsheetid + <?= directory ?> + file.name +'">'+ file.name +'</a>';
+
+    list.appendChild(uploadedFileNode);
+    google.script.run.closePopup()
+    google.script.run.showSidebarStep1() }
+    })
+    .then(function(){
+
+    var uploadedFileNode = document.createElement('div');
+
+            uploadedFileNode.innerHTML = '
+    <a href="//s3.amazonaws.com/sparksheet/'+ spreadsheetid + <?= directory ?> + file.name +'">'+ file.name +'</a>
+    ';
+
+    list.appendChild(uploadedFileNode);
+    })
+    ;
+
+
+    })
+    ;
+    reader.readAsArrayBuffer(file);
+    }
+    return false;
+    }
+
+    // Tells the browser that we *can* drop on this target
+    drop.addEventListener('dragenter', cancel);
+    drop.addEventListener('dragover', cancel);
+    drop.addEventListener('drop', handleDrop);
+
+</script>
+
+</body>
+</html>
+
+

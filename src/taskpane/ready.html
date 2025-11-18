@@ -1,0 +1,756 @@
+<!-- Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license. -->
+<!-- See LICENSE in the project root for license information -->
+<!doctype html>
+<html lang="en" data-framework="javascript">
+<head>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet">
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bullsheet</title>
+
+    <!-- Office JavaScript API -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.825.0.min.js"></script>
+
+    <!-- For more information on Office UI Fabric, visit https://developer.microsoft.com/fabric. -->
+    <link rel="stylesheet"
+          href="https://static2.sharepointonline.com/files/fabric/office-ui-fabric-core/9.6.1/css/fabric.min.css"/>
+
+    <!-- Template styles -->
+    <link href="taskpane.css" rel="stylesheet" type="text/css"/>
+    <style>
+        .footer {
+            height: 8.5% !important;
+            padding: 3% 6% 3.5%;
+            margin-top: 0%;
+        }
+
+        .aligner {
+            height: 78% !important;
+        }
+
+        .aligner div p:nth-child(1) {
+            font: normal 1.25rem/30px Inter;
+            font-weight: bold;
+        }
+
+        #list {
+            height: 72% !important;
+            top: 20% !important;
+        }
+
+        .ready-container {
+            height: 100% !important;
+            position: relative !important;
+        }
+
+        .ready-container h3 {
+            font: normal 700 1rem/24px Inter;
+            margin: 0;
+            color: var(--neutral-800);
+        }
+
+        .ready-container p {
+            font: normal 0.875rem/22px Inter !important;
+            margin: 0;
+            margin-top: 3%;
+            color: var(--neutral-500);
+        }
+
+        .ready-container .resultset-container {
+            background: var(--neutral-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3%;
+            box-sizing: border-box;
+        }
+
+        .ready-container div {
+            display: flex;
+            flex-direction: row;
+        }
+
+        .ready-container .download-container {
+            margin-top: 0 !important;
+            background: var(--neutral-200);
+        }
+
+        .upload-description {
+            font: normal 400 0.875rem/22px Inter;
+            margin: 0;
+            color: var(--neutral-500);
+            display: inline-block;
+            margin-top: 4%;
+        }
+
+        #drop {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2% 3.4% 8% !important;
+            box-sizing: border-box;
+            overflow: hidden;
+            margin-top: 0%;
+            height: 94%;
+            position: absolute;
+            bottom: 0;
+            top: 0 !important;
+        }
+
+        .options-container h3 {
+            font: normal 300 0.875rem/22px Inter;
+            color: var(--neutral-500);
+            margin: 0 0 0 0;
+        }
+
+        #drop .options-container {
+            margin-top: 0%;
+            margin-left: 2%;
+            padding: 0;
+            display: flex;
+            justify-content: space-between;
+            flex-direction: column;
+            height: 37%;
+            width: 93%;
+        }
+
+        #drop .options-container > div {
+            display: flex;
+            align-items: center;
+            text-align: left;
+            padding: 0;
+            margin: 0;
+        }
+
+        #drop .options-container > div p {
+            font: normal 400 0.625rem/16px Inter;
+            display: inline-block;
+            float: left;
+            margin: 0;
+            margin-left: 3%;
+            color: var(--neutral-500);
+        }
+
+        #drop .options-container > div svg {
+            width: 11%;
+            height: auto;
+            margin: -2% 2% 0 4%;
+        }
+
+        button {
+            outline: none;
+            box-shadow: none;
+            border: none;
+            width: 100%;
+            border-radius: 4px;
+            padding: 2%;
+            box-sizing: border-box;
+        }
+
+        .text-container {
+            font-size: 1em;
+        }
+
+        .text-container a {
+            line-height: 20%;
+        }
+
+        .buttons-container button:nth-child(1) {
+            font: normal 500 0.75rem/18px Inter;
+            background-color: var(--aux-color-bg);
+            color: var(--aux-color);
+            margin-bottom: 4%;
+        }
+
+        .buttons-container button:nth-child(2) {
+            font: normal 500 0.75rem/18px Inter;
+            color: var(--neutral-500);
+            background-color: var(--neutral-200);
+        }
+
+        .wrapper-container {
+            height: 3.5%;
+        }
+
+        .image-container {
+            width: 100%;
+        }
+
+        .image-container img {
+            border: 3px dashed #009ACE;
+            border-radius: 8px;
+            stroke-dasharray: 50;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="ms-font-m ms-Fabric">
+<div class="header">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+        <foreignObject x="0" y="0" width="100%" height="100%">
+            <body xmlns="http://www.w3.org/1999/xhtml">
+            <img class="logo" src="https://static.wixstatic.com/media/cba6d1_f9885eb856454c498e7e555ecc6b1ae7~mv2.png"
+                 alt="Sparksheet Inc">
+            </body>
+        </foreignObject>
+    </svg>
+    <div class="toggle-switch">
+        <span>
+            <p>Light</p>
+        </span>
+        <label class="switch">
+            <input type="checkbox" class="input-check">
+            <span class="slider round"></span>
+        </label>
+        <span>
+            <p>Dark</p>
+        </span>
+    </div>
+</div>
+<div class="wrapper-container">
+    <div class="wrapper">
+    </div>
+</div>
+<div class="aligner">
+    <div>
+        <p class="lets-create-magic">Your Prediction is Ready!</p>
+        <p class="upload-description">Below, you can start understanding what drives your predition, or download your
+            results!</p>
+    </div>
+    <div id="list">
+        <div id="drop">
+            <div class="ready-container">
+                <p>Bullsheet AI has Inferred Which Data Features Are the Most Predictive. (Click the Chart Below)!</p>
+                <div class="image-container">
+                    <a href="./grafana.html">
+                        <img src="https://static.wixstatic.com/media/8caea9_60ceb6c9f87f496495d8e6cea75f5ebe~mv2.png"
+                             alt="chart">
+                    </a>
+                </div>
+                <div class="options-container">
+                    <h3>Bullsheet AI generated your predictions in the last columns of the Result Set CSV. (Click the
+                        Link Below)O</h3>
+                </div>
+                <a href="#" class="download-container" style="cursor: pointer">
+                    <div>
+                        <svg width="29" height="29" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0)">
+                                <path d="M23.3277 0.637596H2.45007C1.45078 0.637596 0.637573 1.4508 0.637573 2.4501V23.3277C0.637573 24.327 1.45078 25.1402 2.45007 25.1402H23.3277C24.3269 25.1402 25.1402 24.327 25.1402 23.3277V2.4501C25.1402 1.4508 24.3269 0.637596 23.3277 0.637596ZM23.9318 2.4501V6.37718H9.12974V1.84593H23.3277C23.6608 1.84593 23.9318 2.117 23.9318 2.4501ZM2.45007 1.84593H7.921V6.37718H1.84591V2.4501C1.84591 2.117 2.11698 1.84593 2.45007 1.84593ZM1.84591 23.3277V7.58551H7.921V23.9314H2.45007C2.11698 23.9318 1.84591 23.6608 1.84591 23.3277ZM23.3277 23.9318H9.12974V7.58551H23.9318V23.3273C23.9318 23.6608 23.6608 23.9318 23.3277 23.9318Z"
+                                      fill="#64748B"/>
+                            </g>
+                            <circle cx="22.9583" cy="22.9583" r="6.04167" fill="#31C48D"/>
+                            <path d="M21.8195 24.6349L20.4218 23.2373C20.3466 23.1618 20.2444 23.1194 20.1379 23.1194C20.0313 23.1194 19.9291 23.1618 19.8539 23.2373C19.6968 23.3943 19.6968 23.6481 19.8539 23.8052L21.5375 25.4888C21.6946 25.6459 21.9483 25.6459 22.1054 25.4888L26.3668 21.2274C26.5239 21.0703 26.5239 20.8166 26.3668 20.6595C26.2916 20.5841 26.1894 20.5417 26.0829 20.5417C25.9763 20.5417 25.8741 20.5841 25.7989 20.6595L21.8195 24.6349Z"
+                                  fill="white"/>
+                            <defs>
+                                <clipPath id="clip0">
+                                    <rect width="25.7778" height="25.7778" fill="white"/>
+                                </clipPath>
+                            </defs>
+                        </svg>
+                        <div class="download-rect">
+                            output.csv
+                            <p>205 kb</p>
+                        </div>
+                    </div>
+                    <svg class="download-arrow" width="14" height="18" viewBox="0 0 14 18" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                              d="M10 6.5H11.59C12.48 6.5 12.92 7.58 12.29 8.21L7.7 12.8C7.31 13.19 6.68 13.19 6.29 12.8L1.7 8.21C1.07 7.58 1.52 6.5 2.41 6.5H4V1.5C4 0.95 4.45 0.5 5 0.5H9C9.55 0.5 10 0.95 10 1.5V6.5ZM1 17.5C0.45 17.5 0 17.05 0 16.5C0 15.95 0.45 15.5 1 15.5H13C13.55 15.5 14 15.95 14 16.5C14 17.05 13.55 17.5 13 17.5H1Z"
+                              fill="#054FAA"
+                        />
+                    </svg>
+                </a>
+                <!--<p class="ready-container-footer">Download your file to save your results. Enjoy!</p>-->
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<div class="footer">
+    <div class="text-container">
+        <form action="#" class="form">
+            <div class="progressbar">
+                <div class="progress" id="progress"></div>
+                <div
+                        class="progress-step progress-step-active"
+                        data-title=""
+                ></div>
+                <div class="progress-step" data-title=""></div>
+                <div class="progress-step" data-title=""></div>
+                <div class="progress-step" data-title=""></div>
+                <div class="progress-step" data-title=""></div>
+            </div>
+            <div class="form-step">
+                <div class="btns-group">
+                    <!--   <a href="#" class="btn btn-prev">Previous</a>
+                       <a href="#" class="btn btn-next">Next</a>-->
+                </div>
+            </div>
+        </form>
+        <p class="footer-text">
+            Bullsheet, 2021. All rights reserved.
+            <a href="#">Bullsheet Website</a>
+        </p>
+    </div>
+</div>
+<script async type="text/javascript">
+
+    const progress = document.getElementById("progress");
+    const formSteps = document.querySelectorAll(".form-step");
+    const progressSteps = document.querySelectorAll(".progress-step");
+
+    let formStepsNum = 4;
+    localStorage.setItem('step', formStepsNum);
+    updateProgressbar();
+
+    function updateProgressbar() {
+        progressSteps.forEach((progressStep, idx) => {
+            if (idx < formStepsNum + 1) {
+                progressStep.classList.add("progress-step-active");
+            } else {
+                progressStep.classList.remove("progress-step-active");
+            }
+        });
+        const progressActive = document.querySelectorAll(".progress-step-active");
+
+        progress.style.width =
+            ((progressActive.length - 1) / (progressSteps.length - 1)) * 100 + "%";
+    }
+
+
+    function urlHandler() {
+        let urlElement = localStorage.getItem('globalUrl');
+        document.querySelector('.download-container').setAttribute('href', urlElement)
+
+    };
+
+    urlHandler();
+
+    function darkModeHandler() {
+        let state = document.querySelector(".input-check");
+        let logo = document.querySelector('.logo');
+        if (window.localStorage.getItem("darkmode") === null) {
+            window.localStorage.setItem("darkmode", true);
+            logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+        } else {
+            if (window.localStorage.getItem("darkmode") === "true") {
+                let state = document.querySelector(".input-check");
+                state.checked = true;
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+                document.body.classList.add("dark-mode");
+            } else {
+                state.checked = false;
+                document.body.classList.remove("dark-mode");
+            }
+        }
+
+        document.querySelector(".input-check").addEventListener("click", () => {
+            let logo = document.querySelector('.logo');
+            if (window.localStorage.getItem("darkmode") === "true") {
+                window.localStorage.setItem("darkmode", "false");
+                document.body.classList.remove("dark-mode");
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/cba6d1_f9885eb856454c498e7e555ecc6b1ae7~mv2.png');
+                console.log('ENTRA');
+            } else {
+                window.localStorage.setItem("darkmode", "true");
+                document.body.classList.add("dark-mode");
+                logo.setAttribute('src', 'https://static.wixstatic.com/media/8caea9_a8b13e2c49ae401899a3ecb7ebe150e0~mv2.png');
+            }
+        });
+    }
+
+    darkModeHandler();
+    hoverHandler();
+
+    function hoverHandler() {
+        document.querySelector('.how-to-run-icon').addEventListener("mouseenter", () => {
+            document.querySelector(".popover-container").style = 'display: inline-block';
+        });
+
+        document.querySelector('.how-to-run-icon').addEventListener("mouseleave", () => {
+            document.querySelector('.popover-container').style = "display: none"
+        });
+
+        document.querySelector('.report-bug-star').addEventListener("mouseenter", () => {
+            document.querySelector(".report-popover-container").style = "display: inline-block !important"
+        });
+
+        document.querySelector('.report-bug-star').addEventListener("mouseleave", () => {
+            document.querySelector('.report-popover-container').style = "display: none !important"
+        });
+    }
+
+    const wrapper = document.querySelector(".wrapper"),
+        toast = wrapper.querySelector(".toast"),
+        title = toast.querySelector("span"),
+        subTitle = toast.querySelector("p"),
+        wifiIcon = toast.querySelector(".icon"),
+        closeIcon = toast.querySelector(".close-icon");
+
+
+    title.innerText = "Sucess! Your file is ready";
+    wifiIcon.innerHTML = '<i class="uil uil-wifi"></i>';
+
+    closeIcon.onclick = () => {
+        //hide toast notification on close icon click
+        wrapper.classList.add("hide");
+    };
+
+    function showToast(text) {
+        title.innerText = text;
+        wrapper.classList.add("show");
+    }
+
+    window.localStorage.setItem('fileState', 'starting')
+
+    setTimeout(() => {
+        if (window.localStorage.getItem('fileState') === 'starting') {
+            window.localStorage.setItem('fileState', 'delayed')
+            toast.style = "background: #FF5A1F";
+            showToast("Your file is taking to long to load.");
+            document.querySelector(".progress").style = "stroke: #FF5A1F";
+            document.querySelector(".progress").style.strokeDasharray = globalDashArray;
+            document.querySelector(".progress").style.strokeDashoffset = globalDashOffset;
+            animation(globalPercent);
+            document.querySelector("#drop").style = "box-shadow: 0px 0px 0px 1px rgba(255,90,31,1)"
+            document.querySelector(".progressbar-text").style = "color: #FF5A1F";
+            document.querySelector('.upload-description').remove();
+            document.querySelector('.removable-link').remove();
+            let container = document.querySelector(".ready-container");
+            container.style = 'display: inline-block'
+            let text1 = document.createElement('p');
+            text1.style = 'font-size: 0.75em; color: #8A2C0D'
+            text1.innerHTML = `Hmm... Your file is taking more time than expected to load.<br><br> Let us <a href="./sendemail.html?current_run_timestamp=   ${current_time_stamp}">send you an email</a> when the file is ready.`;
+            console.log("text1.innerHTML", text1.innerHTML);
+        }
+    }, 300000)
+
+    function animation(percent) {
+        if (percent !== globalPercent) {
+            let interval = setInterval(() => {
+                if (globalPercent < percent) {
+                    setProgress(globalPercent++);
+                    document.querySelector("#progress-result").innerHTML =
+                        globalPercent.toString() + "%";
+                    document.querySelector("#progress-result").style.margin =
+                        "0 auto";
+                } else if (globalPercent > percent) {
+                    setProgress(globalPercent--);
+                    document.querySelector("#progress-result").innerHTML =
+                        globalPercent.toString() + "%";
+                } else {
+                    percent = globalPercent;
+                    clearInterval(interval);
+                }
+            }, 5);
+        }
+    }
+
+    const truncate = (digit) => {
+        return Math.trunc(digit * (100 / 28));
+    };
+
+
+    Office.onReady()
+        .then(function () {
+            if (!Office.context.requirements.isSetSupported('ExcelApi', '1.7')) {
+                console.log("Sorry, this add-in only works with newer versions of Excel.");
+            } else {
+                wrapperFunction();
+            }
+        });
+
+    var urlParams = new URLSearchParams(window.location.search);
+    var current_time_stamp = urlParams.get('current_run_timestamp');
+
+    wrapperFunction = () => {
+        this.click(current_time_stamp);
+        this.polling(current_time_stamp);
+
+    }
+
+    click = async (current_time_stamp) => {
+        try {
+            await Excel.run(async context => {
+
+                console.log("timestamp: " + current_time_stamp)
+
+                var globalbucket = "sparksheet"
+                var spreadsheetid = "webapp"
+
+                const Bucket = globalbucket;
+                const credentialsCognito = new AWS.CognitoIdentityCredentials({IdentityPoolId: 'us-west-2:4a1972cb-1fbf-4fac-a59f-206281ef0055'})
+                const regionCognito = 'us-west-2';
+
+                AWS.config = new AWS.Config({region: regionCognito, credentials: credentialsCognito})
+
+                const s3 = new AWS.S3({
+                    apiVersion: '2006-03-01',
+                    params: globalbucket
+                });
+
+                var sheet = context.workbook.worksheets.getActiveWorksheet();
+                var range = sheet.getUsedRange(false);
+                range.load("values");
+                range.load("formulas");
+
+                return context.sync()
+                    .then(function () {
+
+                        var timestamp = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/current_run_timestamp.csv",
+                            Body: `"${JSON.stringify(current_time_stamp)}"`
+                        }
+                        s3.putObject(timestamp, function (err, data) {
+                            if (err) console.log("Upload current run timestamp FAILED!");
+                            else {
+                                console.log(data + "Upload current run timestamp SUCCESS");
+                            }
+                        });
+
+                        var paramsExcelRange = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/" + current_time_stamp + "/model/excelrange.json",
+                            Body: `"${JSON.stringify(range.formulas[1])}"`
+                        };
+                        s3.putObject(paramsExcelRange, function (err, data) {
+                            if (err) console.log("Upload current Excel Range FAILED!"); // an error occurred
+                            else {
+                                console.log(data + "Upload current Excel Range SUCCESS");
+                            }
+                        });
+                        console.log(`Formulas: "${JSON.stringify(range.formulas[0])}"`);
+
+                        var paramsExcelHeader = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/" + current_time_stamp + "/model/header.json",
+                            Body: `"${JSON.stringify(range.formulas[0])}"`
+                        };
+                        s3.putObject(paramsExcelHeader, function (err, data) {
+                            if (err) console.log("Upload current Excel Header FAILED!"); // an error occurred
+                            else {
+                                console.log(data + "Upload current Excel Header SUCCESS");
+                            }
+                        });
+                        console.log(`Formulas: "${JSON.stringify(range.formulas[1])}"`);
+
+                        var paramsStatus = {
+                            Bucket: "sparksheet",
+                            Key: spreadsheetid + "/" + current_time_stamp + "/output/status",
+                            Body: "Deploying Cluster"
+                        };
+                        s3.putObject(paramsStatus, function (err, data) {
+                            if (err) console.log("Upload current Status FAILED!"); // an error occurred
+                            else {
+                                console.log(data + "Upload current Status SUCCESS");
+                            }
+                        });
+                    });
+
+
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    polling = (current_time_stamp) => {
+
+        try {
+
+            var globalbucket = "sparksheet"
+            var spreadsheetid = "webapp"
+            const credentialsCognito = new AWS.CognitoIdentityCredentials({IdentityPoolId: 'us-west-2:4a1972cb-1fbf-4fac-a59f-206281ef0055'})
+            const regionCognito = 'us-west-2';
+
+            AWS.config = new AWS.Config({region: regionCognito, credentials: credentialsCognito})
+
+            const s3 = new AWS.S3({
+                apiVersion: '2006-03-01',
+                params: globalbucket
+            });
+
+            function sleep(time) {
+                return new Promise((resolve) => setTimeout(resolve, time));
+            }
+
+            var params = {
+                Bucket: "sparksheet",
+                Key: spreadsheetid + "/" + current_time_stamp + "/output/" + "output.csv"
+            };
+            var feedbacking = document.getElementById('feedbacking');
+            var feedbackingNode = document.createElement('p');
+            var progressing = document.getElementById('progress-result');
+            var progressingNode = document.createElement('p');
+
+            var dropping = document.getElementById('drop');
+            var droppingNode = document.createElement('div');
+
+            //dropping.removeChild(droppingNode)
+
+            //progressingNode.innerHTML = '<div><p></p></div><div class="loader" id="test">Loading...</div>';
+            //progressing.appendChild(progressingNode);
+            //progressing.removeChild(progressingNode);
+
+            // Greet the World every second
+
+            let i = 0;
+            let j = 0;
+
+
+            var poll = (promiseFn, time) => promiseFn().then(
+                sleep(10000).then(() => {
+                    poll(promiseFn, time)
+                }))
+
+            poll(() => new Promise(() => {
+
+                var downloading = document.getElementById('progress-result-text');
+                var downloadingNode = document.createElement('p').style.position = 'absolute';
+
+                if (j === 0) {
+                    s3.getObject(params, function (err, data) {
+
+                        console.log("Attempting to download: " + globalbucket + "/" + spreadsheetid + "/" + "output.csv");
+                        i = i + 1;
+                        if (err) {
+
+                            console.log("Download current run timestamp FAILED!");
+                            console.log("File not ready: " + i);
+
+                            var paramsStatus = {
+                                Bucket: "sparksheet",
+                                Key: spreadsheetid + "/" + current_time_stamp + "/output/" + "status"
+                            };
+
+                            s3.getObject(paramsStatus, function (err, data) {
+
+                                if (err) {
+                                    console.log("Download current status FAILED!");
+                                } else {
+                                    console.log("Status = " + data.Body.toString('ascii'));
+                                    sleep(100).then(() => {
+
+                                        //progressingNode.innerHTML = '<p style="color:white;">'+ data.Body.toString('ascii'); +'</p>';
+                                        progressingNode.innerHTML = '<p>' + data.Body.toString('ascii');
+                                        +'</p>';
+                                        document.querySelector('.progress-result-text').innerHTML = data.Body.toString('ascii');
+                                        document.querySelector('.progress-result-text').style.color = '#000';
+                                        switch (data.Body.toString('ascii')) {
+                                            case "Deploying Cluster":
+                                                document.querySelector(".lets-create-magic").innerHTML =
+                                                    "Your Model is firing up";
+                                                animation(truncate(1));
+                                                break;
+                                            case "Reading Formulas and Data":
+                                                animation(truncate(2));
+                                                break;
+                                            case "Extracting Prototype Header and Formulas":
+                                                animation(truncate(3));
+                                                break;
+                                            case "Arranging Formulas":
+                                                animation(truncate(4));
+                                                break;
+                                            case "Arranging Header":
+                                                animation(truncate(5));
+                                                break;
+                                            case "Arranging Data":
+                                                animation(truncate(6));
+                                                break;
+                                            case "Mounting Storage Area":
+                                                animation(truncate(7));
+                                                break;
+                                            case "Creating Distributed Accumulators for Data":
+                                                animation(truncate(8));
+                                                document.querySelector(".lets-create-magic").innerHTML =
+                                                    "Your Model is running";
+                                                break;
+                                            case "Creating Distributed Accumulators for Logs":
+                                                animation(truncate(9));
+                                                break;
+                                            case "Registering Cloud Functions":
+                                                animation(truncate(10));
+                                                break;
+                                            case "Running Parallel Job":
+                                                animation(truncate(11));
+                                                break;
+                                            case "Collecting Accumulator Data":
+                                                animation(truncate(12));
+                                                break;
+                                            case "Collecting Accumulator Logs":
+                                                animation(truncate(13));
+                                                break;
+                                            case "Finalizing Job":
+                                                animation(truncate(14));
+                                                break;
+                                            case "Writing Output Resultset File":
+                                                animation(truncate(15));
+                                                break;
+                                            default:
+                                                console.log("no status");
+                                        }
+                                    });
+                                }
+                            });
+
+                        } else {
+
+                            j = 1;
+                            console.log("SpreadsheetID: " + spreadsheetid);
+                            console.log("Metadata = " + data.ContentLength);
+                            console.log("Data = " + data.Body.toString('ascii'));
+                            console.log("File READY: " + i);
+
+                            var blob = new Blob([data.Body], {type: 'text/csv'});
+
+                            var url = s3.getSignedUrl('getObject', params);
+
+                            if (window.navigator.msSaveBlob) { // IE
+                                console.log("IE: ");
+                                window.navigator.msSaveOrOpenBlob(blob, fileName)
+                            } else {
+                                if (window.localStorage.getItem('fileState') === 'starting') {
+                                    localStorage.setItem('fileState', 'completed')
+                                    let url = s3.getSignedUrl('getObject', params);
+                                    alert('url');
+                                    console.log('The URL is', url);
+                                    animation(truncate(16))
+                                    console.log("Inside sleep, timestamp: " + current_time_stamp);
+                                    progressingNode.innerHTML = '<a href=' + url + ' download="output.csv" target="_blank" title="run-" + current_time_stamp style="color: black ">Download Resultset   ';
+                                    document.querySelector('.progress-result-text').innerHTML = 'Complete';
+                                    let resultSet = document.createElement('div');
+                                    resultSet.className = 'removable-link';
+                                    resultSet.style = `border-radius: 6px;background-color: #F1F5F9;padding: 3%;box-sizing: border-box; display: flex;align-items: center;width: 100%margin: auto 0`;
+                                    resultSet.innerHTML = '<a style="color: black" href=' + url + ' download="output.csv" target="_blank" title="run-" + current_time_stamp style="color: black ">Download Resultset</a><svg style="position: absolute;right: 0;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M15 9.5H16.59C17.48 9.5 17.92 10.58 17.29 11.21L12.7 15.8C12.31 16.19 11.68 16.19 11.29 15.8L6.7 11.21C6.07 10.58 6.52 9.5 7.41 9.5H9V4.5C9 3.95 9.45 3.5 10 3.5H14C14.55 3.5 15 3.95 15 4.5V9.5ZM6 20.5C5.45 20.5 5 20.05 5 19.5C5 18.95 5.45 18.5 6 18.5H18C18.55 18.5 19 18.95 19 19.5C19 20.05 18.55 20.5 18 20.5H6Z" fill="#054FAA"/></svg>';
+                                    document.querySelector("#text-container").insertAdjacentElement("afterend", resultSet);
+                                    document.querySelector('.lets-create-magic').innerHTML = 'Done!';
+                                    document.querySelector('.lets-create-magic-description').innerHTML = 'Your insights are ready!';
+                                    document.querySelector('.upload-description').style = "display: block";
+                                    toast.style = "background: #0E9F6E";
+                                    showToast("Success! Your file is ready.");
+                                    setTimeout(() => {
+                                        wrapper.classList.add("hide");
+                                    }, 2000)
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    console.log("inside outer else");
+                    return
+                }
+            }), 10000)
+
+        } catch (error) {
+            console.error(error);
+            console.log("Skipped if-else")
+        }
+    }
+</script>
+</body>
+</html>
